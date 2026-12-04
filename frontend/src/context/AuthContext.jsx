@@ -1,0 +1,73 @@
+import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import * as authService from '../services/authService.js';
+import { tokenStorage } from '../services/api.js';
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  // Only "loading" if there is a saved token that still needs to be checked.
+  const [isLoading, setIsLoading] = useState(() => Boolean(tokenStorage.get()));
+
+  // Restore the session after a page refresh.
+  useEffect(() => {
+    if (!tokenStorage.get()) return undefined;
+
+    let cancelled = false;
+
+    authService
+      .getMe()
+      .then((currentUser) => {
+        if (!cancelled) setUser(currentUser);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        if (error.response?.status === 401) {
+          tokenStorage.remove();
+        }
+        setUser(null);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const login = useCallback(async (credentials) => {
+    const { token, user: loggedInUser } = await authService.login(credentials);
+    tokenStorage.set(token);
+    setUser(loggedInUser);
+    return loggedInUser;
+  }, []);
+
+  const register = useCallback((details) => authService.register(details), []);
+
+  const logout = useCallback(async () => {
+    try {
+      await authService.logout();
+    } catch {
+      // The token may already be expired; we still log out locally.
+    }
+    tokenStorage.remove();
+    setUser(null);
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      user,
+      role: user?.role ?? null,
+      isAuthenticated: Boolean(user),
+      isLoading,
+      login,
+      register,
+      logout,
+    }),
+    [user, isLoading, login, register, logout]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

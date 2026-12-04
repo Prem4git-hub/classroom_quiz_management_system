@@ -1,0 +1,48 @@
+const MAX_PASSWORD_BYTES = 72; // bcrypt ignores anything beyond this (same limit as the backend)
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export const validateName = (value, label) => {
+  const trimmed = value.trim();
+  if (!trimmed) return `${label} is required.`;
+  if (trimmed.length > 100) return `${label} must be at most 100 characters.`;
+  return '';
+};
+
+export const validateEmail = (value) => {
+  const trimmed = value.trim();
+  if (!trimmed) return 'Email is required.';
+  if (!EMAIL_PATTERN.test(trimmed)) return 'Please enter a valid email address.';
+  if (trimmed.length > 255) return 'Email must be at most 255 characters.';
+  return '';
+};
+
+export const validatePassword = (value) => {
+  if (!value) return 'Password is required.';
+  if (value.length < 8) return 'Password must be at least 8 characters long.';
+  if (new TextEncoder().encode(value).length > MAX_PASSWORD_BYTES) {
+    return 'Password is too long (maximum 72 characters).';
+  }
+  if (!/[a-z]/.test(value)) return 'Password must contain a lowercase letter.';
+  if (!/[A-Z]/.test(value)) return 'Password must contain an uppercase letter.';
+  if (!/\d/.test(value)) return 'Password must contain a number.';
+  return '';
+};
+
+export const validateConfirmPassword = (password, confirmPassword) => {
+  if (!confirmPassword) return 'Please confirm your password.';
+  if (password !== confirmPassword) return 'Passwords do not match.';
+  return '';
+};
+
+// Returns an object with only the fields that have an error, e.g. { email: '...' }.
+export const validateRegisterForm = (values) => {
+  const checks = {
+    firstName: validateName(values.firstName, 'First name'),
+    lastName: validateName(values.lastName, 'Last name'),
+    email: validateEmail(values.email),
+    password: validatePassword(values.password),
+    confirmPassword: validateConfirmPassword(values.password, values.confirmPassword),
+  };
+
+  return Object.fromEntries(Object.entries(checks).filter(([, message]) => message));
+};

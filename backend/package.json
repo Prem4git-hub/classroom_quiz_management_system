@@ -1,0 +1,29 @@
+{
+  "name": "classroom-quiz-backend",
+  "version": "1.0.0",
+  "description": "Express REST API for the Classroom Quiz & Online Test Management System",
+  "main": "src/server.js",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --env-file=.env --watch src/server.js",
+    "seed": "node --env-file=.env scripts/seedUsers.js"
+  },
+  
+  "engines": {
+    "node": ">=24.19.0"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-validator": "^7.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true
+  }
+}
