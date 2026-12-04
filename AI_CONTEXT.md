@@ -1,0 +1,34 @@
+# AI Context (give this file + ARCHITECTURE.md + PROJECT_RULES to a new chat)
+
+## Working style
+- Manual development in VS Code (the assistant cannot touch my files).
+- One small task at a time: exact file path, complete code, commands, expected output, how to test. Then WAIT for my confirmation.
+- I am on Windows + PowerShell. Create files with `New-Item -ItemType File -Force <path>` to avoid wrong-folder mistakes.
+- Never ask me to paste secrets or passwords. Refer to them as YOUR_PASSWORD.
+- Do not change architecture or add dependencies without asking.
+
+## Stack (installed)
+- Node v24, npm 11. Backend: Express 5, pg (no ORM), bcrypt, jsonwebtoken, cors, express-validator. ES Modules.
+- Frontend: React 19, Vite 8, Tailwind v4 (@tailwindcss/vite), Axios, React Router v6, ESLint.
+- Database: PostgreSQL, database `classroom_quiz`. psql may need `$env:Path += ";C:\Program Files\PostgreSQL\<ver>\bin"`.
+- Ports: API 5000, frontend 5173 (strictPort). Backend `.env`: DATABASE_URL (special chars URL-encoded, e.g. @ = %40), JWT_SECRET, JWT_EXPIRES_IN, CORS_ORIGIN, SEED_* values.
+
+## Backend conventions
+- Layers: routes -> middleware -> controller -> service -> repository -> database. No business logic in controllers; no SQL outside repositories.
+- Responses: `sendSuccess` / `sendError` -> `{ success, message, data }` or `{ success, message, errors }`.
+- Expected failures: `throw new AppError(message, statusCode, errors)`; global errorHandler formats them.
+- Route order: authenticate -> authorize(...roles) -> validators -> validate -> controller.
+- Repositories return camelCase objects; `passwordHash` only from `findByEmail`.
+- DB is snake_case, emails stored lowercase (CHECK constraint).
+
+## Frontend conventions
+- `services/api.js`: single Axios instance, token interceptor, global 401 handling, `getApiError()` helper, `tokenStorage`.
+- `AuthContext` + `useAuth()` for session; guards: GuestRoute, ProtectedRoute, RoleRoute in `routes/AppRoutes.jsx`.
+- Role homes: /admin, /teacher, /student (placeholders for now).
+
+## Auth rules
+- Public registration = student only. Admins come from the seed script; admins create teachers via POST /api/users.
+- JWT payload: userId, email, role. Token in localStorage key `quiz_auth_token`.
+
+## Current status
+See IMPLEMENTATION_TRACKER.md.
