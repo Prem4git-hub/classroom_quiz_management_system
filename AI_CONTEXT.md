@@ -6,6 +6,9 @@
 - I am on Windows + PowerShell. Create files with `New-Item -ItemType File -Force <path>` to avoid wrong-folder mistakes.
 - Never ask me to paste secrets or passwords. Refer to them as YOUR_PASSWORD.
 - Do not change architecture or add dependencies without asking.
+- Project lives in C:\dev\classroom-quiz-management-system (NOT in OneDrive).
+- `psql -c "a; b;"` runs statements separately: an error in one does not undo earlier ones.
+- Temporary test scripts (`tmp-test-*.js`) are created, run and deleted; they clean up after themselves.
 
 ## Stack (installed)
 - Node v24, npm 11. Backend: Express 5, pg (no ORM), bcrypt, jsonwebtoken, cors, express-validator. ES Modules.
@@ -20,11 +23,19 @@
 - Route order: authenticate -> authorize(...roles) -> validators -> validate -> controller.
 - Repositories return camelCase objects; `passwordHash` only from `findByEmail`.
 - DB is snake_case, emails stored lowercase (CHECK constraint).
+- Validate ids with `utils/isUuid.js` in services (malformed id -> 404, never a database error).
+- Update endpoints accept partial bodies: undefined fields keep their current value.
+- Many-to-many links are replaced as a whole in one SQL statement (see `setTeachers`).
 
 ## Frontend conventions
 - `services/api.js`: single Axios instance, token interceptor, global 401 handling, `getApiError()` helper, `tokenStorage`.
 - `AuthContext` + `useAuth()` for session; guards: GuestRoute, ProtectedRoute, RoleRoute in `routes/AppRoutes.jsx`.
 - Role homes: /admin, /teacher, /student (placeholders for now).
+- Data pages use `hooks/useApi.js` (data, error, isLoading, reload). Pass a stable fetcher (module-level function or useCallback).
+- Always handle loading, error (ErrorMessage + retry) and empty (EmptyState) states.
+- Dialogs: `components/common/Modal.jsx` (reusable frame), `ConfirmModal.jsx` (destructive actions; Cancel focused first).
+- Layout: `layouts/DashboardLayout.jsx` with `NAV_ITEMS` from `utils/constants.js`; add new pages as nested routes in `routes/AppRoutes.jsx`.
+- Service files unwrap `response.data.data.<key>`; components map errors with `getApiError()`.
 
 ## Auth rules
 - Public registration = student only. Admins come from the seed script; admins create teachers via POST /api/users.

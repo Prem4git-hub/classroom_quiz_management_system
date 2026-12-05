@@ -50,6 +50,34 @@ Status: FUNCTIONALLY COMPLETE (hardening tasks A–C pending, see below)
 - [ ] Phase 6: Attempts, timer, grading, results
 - [ ] Phase 7: Dashboards and analytics
 
+## Phase 3: Subjects (COMPLETE)
+
+### Backend
+- [x] `subjects` table (unique name ignoring case, no blank names)
+- [x] `subject_teachers` table (many-to-many, ON DELETE CASCADE)
+- [x] Subject repository, service, validators, controller, routes
+- [x] Teacher assignment: GET/PUT /api/subjects/:id/teachers (replace whole list, one atomic statement)
+- [x] Minimal admin-only GET /api/users?role=teacher (for picking teachers)
+- [x] Automated permission matrix test passed
+
+### Frontend
+- [x] DashboardLayout (Navbar, Sidebar, PageTitle), role-based nav (NAV_ITEMS)
+- [x] useApi hook, ErrorMessage, EmptyState, Table, Badge, Modal, ConfirmModal, FormTextarea
+- [x] ManageSubjects: list, create, edit, activate/deactivate, delete, teacher assignment
+
+### Definition of Done
+- [x] Loading, error and empty states handled
+- [x] Git commit for Phase 3 made
+- [x] Delete-subject-in-use rule tested (needs Phase 4: tests)
+
+## Next phases
+- [ ] Phase 2: User management (DEFERRED): list/search/filter, edit, activate/deactivate, delete rules, ManageStudents / ManageTeachers pages. Admin password reset intentionally NOT included.
+- [ ] Phase 4: Tests (NEXT)
+- [ ] Phase 5: Questions and options
+- [ ] Phase 6: Attempts, timer, grading, results
+- [ ] Phase 7: Dashboards and analytics
+- [ ] Modal focus trap and scroll lock (small accessibility task)
+
 ## Deviations from ARCHITECTURE.md (all approved/confirmed in chat)
 - Seed accounts use `backend/scripts/seedUsers.js` (reads passwords from .env) instead of `database/seed/001_seed_admin.sql`, because SQL cannot hash passwords and a committed hash would be a known login.
 - Added `GET /api/auth/me` (session restore after refresh).
