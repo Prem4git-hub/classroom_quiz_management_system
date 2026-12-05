@@ -42,13 +42,24 @@ Status: FUNCTIONALLY COMPLETE (hardening tasks A–C pending, see below)
 - [x] B: rate limiting on login/register (express-rate-limit)
 - [x] C: security headers (helmet)
 
-## Next phases
-- [ ] Phase 2: User management (DEFERRED, to do later): list/search/filter users, edit, activate/deactivate, delete rules, ManageStudents / ManageTeachers pages. Admin password reset intentionally NOT included.
-- [ ] Phase 3: Subjects (IN PROGRESS)
-- [ ] Phase 4: Tests
-- [ ] Phase 5: Questions and options
-- [ ] Phase 6: Attempts, timer, grading, results
-- [ ] Phase 7: Dashboards and analytics
+## Phase 2: User management (COMPLETE except profile, see below)
+
+### Backend
+- [x] User repository: search (name/email, % and _ treated as plain text), paging, update, status, delete
+- [x] User service: only teacher/student accounts can be edited, deactivated or deleted; admin accounts are protected
+- [x] Role cannot be changed (create a new account instead)
+- [x] Email changes normalised and checked for duplicates; delete refused with a friendly message when related records exist
+- [x] Endpoints: GET /api/users (optional paging), GET/PUT/DELETE /api/users/:id, PATCH /api/users/:id/status, POST /api/users
+- [x] Full permission matrix test (18 endpoint rows x 4 roles + temporary-teacher lifecycle)
+
+### Frontend
+- [x] UsersManager shared component (search with debounce, status filter, paging, empty/error/loading states)
+- [x] UserFormModal (create/edit), activate/deactivate/delete with confirmation
+- [x] ManageTeachers and ManageStudents pages, sidebar links
+
+### Open
+- [ ] "My profile" page and change-password (decision pending, finding A)
+- [ ] Delete refusal for users with related records tested end to end (needs Phase 4)
 
 ## Phase 3: Subjects (COMPLETE)
 

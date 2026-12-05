@@ -26,6 +26,9 @@
 - Validate ids with `utils/isUuid.js` in services (malformed id -> 404, never a database error).
 - Update endpoints accept partial bodies: undefined fields keep their current value.
 - Many-to-many links are replaced as a whole in one SQL statement (see `setTeachers`).
+- User deletion relies on foreign keys: a 23503 error becomes a 409 "deactivate instead" message, so new tables that reference users automatically protect historical data.
+- Query-string values are validated in validators and converted in the controller (Express 5 rebuilds req.query on every access).
+- Admin accounts are never changed through the user API (service rule); they come from `npm run seed`.
 
 ## Frontend conventions
 - `services/api.js`: single Axios instance, token interceptor, global 401 handling, `getApiError()` helper, `tokenStorage`.
@@ -36,6 +39,8 @@
 - Dialogs: `components/common/Modal.jsx` (reusable frame), `ConfirmModal.jsx` (destructive actions; Cancel focused first).
 - Layout: `layouts/DashboardLayout.jsx` with `NAV_ITEMS` from `utils/constants.js`; add new pages as nested routes in `routes/AppRoutes.jsx`.
 - Service files unwrap `response.data.data.<key>`; components map errors with `getApiError()`.
+- `components/users/UsersManager.jsx` is the shared list/management screen for teachers and students (pass role, title, singular, plural).
+- Filter changes reset paging by deriving the page from a filter key (no effect-driven state resets).
 
 ## Auth rules
 - Public registration = student only. Admins come from the seed script; admins create teachers via POST /api/users.

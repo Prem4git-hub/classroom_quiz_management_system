@@ -11,3 +11,4 @@
 - Subjects: create, edit, activate/deactivate, delete (admin), read-only list for teachers.
 - Assign teachers to subjects (admin).
 - Dashboard layout with role-based navigation.
+- User management: list with search, filter and paging; create, edit, activate/deactivate and delete teachers and students (admin).
