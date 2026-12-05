@@ -39,8 +39,8 @@ Status: FUNCTIONALLY COMPLETE (hardening tasks A–C pending, see below)
 
 ### Pending hardening (Task 22)
 - [x] A: authenticate checks the user in the database (is_active, current role)
-- [ ] B: rate limiting on login/register (express-rate-limit)
-- [ ] C: security headers (helmet)
+- [x] B: rate limiting on login/register (express-rate-limit)
+- [x] C: security headers (helmet)
 
 ## Next phases (not started)
 - [ ] User management (admin: list/edit/deactivate students and teachers)
