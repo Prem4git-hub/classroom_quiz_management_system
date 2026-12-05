@@ -25,8 +25,10 @@ export const ROUTES = Object.freeze({
 
 // Sidebar links per role. Add items here as new pages are built.
 export const NAV_ITEMS = Object.freeze({
-  admin: [
+    admin: [
     { to: '/admin', label: 'Dashboard', end: true },
+    { to: '/admin/teachers', label: 'Teachers' },
+    { to: '/admin/students', label: 'Students' },
     { to: '/admin/subjects', label: 'Subjects' },
   ],
   teacher: [{ to: '/teacher', label: 'Dashboard', end: true }],

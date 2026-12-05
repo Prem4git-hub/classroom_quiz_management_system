@@ -65,3 +65,16 @@ export const validateSubjectForm = ({ name, description }) => {
 
   return errors;
 };
+
+
+// Admin create/edit form. The password is checked only when creating.
+export const validateUserForm = ({ firstName, lastName, email, password }, { isEdit }) => {
+  const checks = {
+    firstName: validateName(firstName, 'First name'),
+    lastName: validateName(lastName, 'Last name'),
+    email: validateEmail(email),
+    password: isEdit ? '' : validatePassword(password),
+  };
+
+  return Object.fromEntries(Object.entries(checks).filter(([, message]) => message));
+};

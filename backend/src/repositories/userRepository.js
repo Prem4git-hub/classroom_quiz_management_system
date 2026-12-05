@@ -73,3 +73,75 @@ export const findByIds = async (ids) => {
   ]);
   return result.rows.map(mapUser);
 };
+
+
+// ---- Phase 2: user management ----
+
+// Makes user-typed text safe inside a LIKE pattern: % and _ become plain characters.
+const escapeLike = (text) => text.replace(/[\\%_]/g, '\\$&');
+
+// Shared filter. $1 = role, $2 = active flag (null = any), $3 = search pattern (null = none).
+const FILTER = `role = $1
+  AND ($2::boolean IS NULL OR is_active = $2)
+  AND (
+    $3::text IS NULL
+    OR first_name ILIKE $3 ESCAPE '\\'
+    OR last_name ILIKE $3 ESCAPE '\\'
+    OR email ILIKE $3 ESCAPE '\\'
+    OR (first_name || ' ' || last_name) ILIKE $3 ESCAPE '\\'
+  )`;
+
+const toFilterParams = ({ role, search, isActive }) => [
+  role,
+  isActive === undefined || isActive === null ? null : isActive,
+  search ? `%${escapeLike(search)}%` : null,
+];
+
+// One page of users, sorted by name. Pass the same filters to countMany for the total.
+export const findMany = async ({ role, search, isActive, limit, offset = 0 }) => {
+  const result = await query(
+    `SELECT ${PUBLIC_COLUMNS} FROM users
+     WHERE ${FILTER}
+     ORDER BY LOWER(first_name), LOWER(last_name), id
+     LIMIT $4 OFFSET $5`,
+    [...toFilterParams({ role, search, isActive }), limit, offset]
+  );
+  return result.rows.map(mapUser);
+};
+
+export const countMany = async (filters) => {
+  const result = await query(
+    `SELECT COUNT(*)::int AS total FROM users WHERE ${FILTER}`,
+    toFilterParams(filters)
+  );
+  return result.rows[0].total;
+};
+
+// Returns the updated user, or null if the id doesn't exist.
+export const update = async (id, { firstName, lastName, email }) => {
+  const result = await query(
+    `UPDATE users
+     SET first_name = $2, last_name = $3, email = $4, updated_at = NOW()
+     WHERE id = $1
+     RETURNING ${PUBLIC_COLUMNS}`,
+    [id, firstName, lastName, email]
+  );
+  return mapUser(result.rows[0]);
+};
+
+export const setActive = async (id, isActive) => {
+  const result = await query(
+    `UPDATE users SET is_active = $2, updated_at = NOW()
+     WHERE id = $1
+     RETURNING ${PUBLIC_COLUMNS}`,
+    [id, isActive]
+  );
+  return mapUser(result.rows[0]);
+};
+
+// Returns true if a user was deleted, false if the id didn't exist.
+// Throws code 23503 when other records still point at this user.
+export const remove = async (id) => {
+  const result = await query('DELETE FROM users WHERE id = $1', [id]);
+  return result.rowCount === 1;
+};

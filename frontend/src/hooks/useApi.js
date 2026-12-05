@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getApiError } from '../services/api.js';
 
 export function useApi(fetcher) {
-  const [state, setState] = useState({ data: null, error: '', isLoading: true });
+  const [state, setState] = useState({ data: null, error: '', isLoading: true, source: null });
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -10,11 +10,16 @@ export function useApi(fetcher) {
 
     fetcher()
       .then((data) => {
-        if (!cancelled) setState({ data, error: '', isLoading: false });
+        if (!cancelled) setState({ data, error: '', isLoading: false, source: fetcher });
       })
       .catch((error) => {
         if (!cancelled) {
-          setState({ data: null, error: getApiError(error).message, isLoading: false });
+          setState({
+            data: null,
+            error: getApiError(error).message,
+            isLoading: false,
+            source: fetcher,
+          });
         }
       });
 
@@ -28,5 +33,13 @@ export function useApi(fetcher) {
     setReloadKey((key) => key + 1);
   }, []);
 
-  return { ...state, reload };
+  // The stored result belongs to an older fetcher: a newer request is still in flight.
+  const isStale = state.source !== fetcher;
+
+  return {
+    data: state.data,
+    error: isStale ? '' : state.error,
+    isLoading: state.isLoading || isStale,
+    reload,
+  };
 }

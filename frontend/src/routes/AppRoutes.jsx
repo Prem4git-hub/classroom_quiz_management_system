@@ -11,6 +11,8 @@ import ManageSubjects from '../pages/admin/ManageSubjects.jsx';
 import TeacherDashboard from '../pages/teacher/TeacherDashboard.jsx';
 import StudentDashboard from '../pages/student/StudentDashboard.jsx';
 import { NAV_ITEMS, ROLES, ROLE_HOME, ROUTES } from '../utils/constants.js';
+import ManageTeachers from '../pages/admin/ManageTeachers.jsx';
+import ManageStudents from '../pages/admin/ManageStudents.jsx';
 
 function FullPageLoader() {
   return (
@@ -55,6 +57,8 @@ export default function AppRoutes() {
           <Route path="/admin" element={<DashboardLayout navItems={NAV_ITEMS.admin} />}>
             <Route index element={<AdminDashboard />} />
             <Route path="subjects" element={<ManageSubjects />} />
+            <Route path="teachers" element={<ManageTeachers />} />
+            <Route path="students" element={<ManageStudents />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
         </Route>
