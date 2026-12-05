@@ -52,3 +52,24 @@ export const create = async ({ firstName, lastName, email, passwordHash, role })
   );
   return mapUser(result.rows[0]);
 };
+
+
+// All users with a given role, sorted by name. With activeOnly, deactivated users are hidden.
+export const findAllByRole = async (role, { activeOnly = false } = {}) => {
+  const result = await query(
+    `SELECT ${PUBLIC_COLUMNS} FROM users
+     WHERE role = $1 AND ($2::boolean = false OR is_active = true)
+     ORDER BY LOWER(first_name), LOWER(last_name)`,
+    [role, activeOnly]
+  );
+  return result.rows.map(mapUser);
+};
+
+// Several users at once (ids that don't exist are simply not returned).
+// Callers must pass valid UUIDs only.
+export const findByIds = async (ids) => {
+  const result = await query(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = ANY($1::uuid[])`, [
+    ids,
+  ]);
+  return result.rows.map(mapUser);
+};

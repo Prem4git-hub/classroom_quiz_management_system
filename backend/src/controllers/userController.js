@@ -12,3 +12,15 @@ export const createUser = async (req, res) => {
     data: { user },
   });
 };
+
+
+export const listUsers = async (req, res) => {
+  const { role, active } = req.query;
+
+  const users = await userService.listUsers({ role, activeOnly: active === 'true' });
+
+  return sendSuccess(res, {
+    message: 'Users retrieved successfully',
+    data: { users },
+  });
+};

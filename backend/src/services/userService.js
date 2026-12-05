@@ -33,3 +33,9 @@ export const createUser = async ({ firstName, lastName, email, password, role })
     throw error;
   }
 };
+
+
+// Minimal list used to pick teachers. Search and paging come with the User Management phase.
+export const listUsers = async ({ role, activeOnly }) => {
+  return userRepository.findAllByRole(role, { activeOnly });
+};

@@ -42,12 +42,13 @@ Status: FUNCTIONALLY COMPLETE (hardening tasks A–C pending, see below)
 - [x] B: rate limiting on login/register (express-rate-limit)
 - [x] C: security headers (helmet)
 
-## Next phases (not started)
-- [ ] User management (admin: list/edit/deactivate students and teachers)
-- [ ] Subjects
-- [ ] Tests, Questions
-- [ ] Attempts, Results
-- [ ] Dashboards
+## Next phases
+- [ ] Phase 2: User management (DEFERRED, to do later): list/search/filter users, edit, activate/deactivate, delete rules, ManageStudents / ManageTeachers pages. Admin password reset intentionally NOT included.
+- [ ] Phase 3: Subjects (IN PROGRESS)
+- [ ] Phase 4: Tests
+- [ ] Phase 5: Questions and options
+- [ ] Phase 6: Attempts, timer, grading, results
+- [ ] Phase 7: Dashboards and analytics
 
 ## Deviations from ARCHITECTURE.md (all approved/confirmed in chat)
 - Seed accounts use `backend/scripts/seedUsers.js` (reads passwords from .env) instead of `database/seed/001_seed_admin.sql`, because SQL cannot hash passwords and a committed hash would be a known login.

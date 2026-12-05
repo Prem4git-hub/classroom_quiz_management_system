@@ -46,3 +46,22 @@ export const validateRegisterForm = (values) => {
 
   return Object.fromEntries(Object.entries(checks).filter(([, message]) => message));
 };
+
+
+// Same limits as the backend (150 / 2000). Returns only the fields that have an error.
+export const validateSubjectForm = ({ name, description }) => {
+  const errors = {};
+
+  const trimmedName = name.trim();
+  if (!trimmedName) {
+    errors.name = 'Subject name is required.';
+  } else if (trimmedName.length > 150) {
+    errors.name = 'Subject name must be at most 150 characters.';
+  }
+
+  if (description.trim().length > 2000) {
+    errors.description = 'Description must be at most 2000 characters.';
+  }
+
+  return errors;
+};

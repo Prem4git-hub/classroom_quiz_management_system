@@ -1,22 +1,20 @@
 import { useAuth } from '../../hooks/useAuth.js';
-import Button from '../ui/Button.jsx';
+import PageTitle from './PageTitle.jsx';
 
 export default function PlaceholderPage({ title }) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
-      <div className="space-y-3 rounded-xl bg-white p-6 text-center shadow-md">
-        <h1 className="text-xl font-bold text-indigo-600">{title}</h1>
-        <p className="text-sm text-slate-700">
-          Welcome, {user?.firstName} {user?.lastName}
+    <div>
+      <PageTitle title={title} />
+      <div className="space-y-1 rounded-xl bg-white p-6 text-sm text-slate-700 shadow-sm">
+        <p>
+          Welcome, {user?.firstName} {user?.lastName}.
         </p>
-        <p className="font-mono text-sm text-slate-700">
+        <p className="font-mono">
           email: {user?.email} | role: {user?.role}
         </p>
-        <Button variant="secondary" onClick={logout}>
-          Logout
-        </Button>
+        <p className="pt-2 text-slate-500">The dashboard content will be built in a later phase.</p>
       </div>
     </div>
   );

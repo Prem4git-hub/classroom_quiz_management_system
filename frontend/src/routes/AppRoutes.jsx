@@ -1,14 +1,16 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import LoadingSpinner from '../components/common/LoadingSpinner.jsx';
+import DashboardLayout from '../layouts/DashboardLayout.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import RoleRoute from './RoleRoute.jsx';
 import LoginPage from '../pages/auth/LoginPage.jsx';
 import RegisterPage from '../pages/auth/RegisterPage.jsx';
 import AdminDashboard from '../pages/admin/AdminDashboard.jsx';
+import ManageSubjects from '../pages/admin/ManageSubjects.jsx';
 import TeacherDashboard from '../pages/teacher/TeacherDashboard.jsx';
 import StudentDashboard from '../pages/student/StudentDashboard.jsx';
-import { ROLES, ROLE_HOME, ROUTES } from '../utils/constants.js';
+import { NAV_ITEMS, ROLES, ROLE_HOME, ROUTES } from '../utils/constants.js';
 
 function FullPageLoader() {
   return (
@@ -50,15 +52,25 @@ export default function AppRoutes() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<RoleRoute allowedRoles={[ROLES.ADMIN]} />}>
-          <Route path="/admin/*" element={<AdminDashboard />} />
+          <Route path="/admin" element={<DashboardLayout navItems={NAV_ITEMS.admin} />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="subjects" element={<ManageSubjects />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Route>
         </Route>
 
         <Route element={<RoleRoute allowedRoles={[ROLES.TEACHER]} />}>
-          <Route path="/teacher/*" element={<TeacherDashboard />} />
+          <Route path="/teacher" element={<DashboardLayout navItems={NAV_ITEMS.teacher} />}>
+            <Route index element={<TeacherDashboard />} />
+            <Route path="*" element={<Navigate to="/teacher" replace />} />
+          </Route>
         </Route>
 
         <Route element={<RoleRoute allowedRoles={[ROLES.STUDENT]} />}>
-          <Route path="/student/*" element={<StudentDashboard />} />
+          <Route path="/student" element={<DashboardLayout navItems={NAV_ITEMS.student} />}>
+            <Route index element={<StudentDashboard />} />
+            <Route path="*" element={<Navigate to="/student" replace />} />
+          </Route>
         </Route>
       </Route>
 
