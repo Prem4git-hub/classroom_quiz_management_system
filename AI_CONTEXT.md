@@ -45,6 +45,10 @@
 ## Auth rules
 - Public registration = student only. Admins come from the seed script; admins create teachers via POST /api/users.
 - JWT payload: userId, email, role. Token in localStorage key `quiz_auth_token`.
+- Sessions: a token is valid only if the user exists, is active, and the token was issued at or after users.password_changed_at. Changing a password ends all other sessions and returns a fresh token (signed with iat = the database's change time).
+- Wrong "current password" returns 422 (not 401) so the frontend does not treat it as an expired session.
+- Lost admin password: delete the admin row (`DELETE FROM users WHERE email = '<seed admin email>' AND role = 'admin'`), set SEED_ADMIN_PASSWORD in backend/.env, run `npm run seed`. Never edit password_hash by hand.
+- If an admin or seeded teacher changes their password in the app, update backend/.env or the test scripts will fail to log in.
 
 ## Current status
 See IMPLEMENTATION_TRACKER.md.

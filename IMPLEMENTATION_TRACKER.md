@@ -42,7 +42,7 @@ Status: FUNCTIONALLY COMPLETE (hardening tasks A–C pending, see below)
 - [x] B: rate limiting on login/register (express-rate-limit)
 - [x] C: security headers (helmet)
 
-## Phase 2: User management (COMPLETE except profile, see below)
+## Phase 2: User management (COMPLETE)
 
 ### Backend
 - [x] User repository: search (name/email, % and _ treated as plain text), paging, update, status, delete
@@ -50,17 +50,25 @@ Status: FUNCTIONALLY COMPLETE (hardening tasks A–C pending, see below)
 - [x] Role cannot be changed (create a new account instead)
 - [x] Email changes normalised and checked for duplicates; delete refused with a friendly message when related records exist
 - [x] Endpoints: GET /api/users (optional paging), GET/PUT/DELETE /api/users/:id, PATCH /api/users/:id/status, POST /api/users
-- [x] Full permission matrix test (18 endpoint rows x 4 roles + temporary-teacher lifecycle)
+- [x] Own profile: PUT /api/auth/me (names only)
+- [x] Change password: PUT /api/auth/password (current password required, must differ, per-user rate limit, ends all other sessions, returns a fresh token)
+- [x] `users.password_changed_at` column; authenticate rejects tokens issued before it
+- [x] Full permission and session test (20 endpoint rows x 4 roles + temporary-teacher lifecycle)
 
 ### Frontend
 - [x] UsersManager shared component (search with debounce, status filter, paging, empty/error/loading states)
 - [x] UserFormModal (create/edit), activate/deactivate/delete with confirmation
 - [x] ManageTeachers and ManageStudents pages, sidebar links
+- [x] My profile page for every role (names, read-only email/role, change password)
 
-### Open
-- [ ] "My profile" page and change-password (decision pending, finding A)
+### Definition of Done
+- [x] Loading, error and empty states handled
+- [ ] Git commit for Phase 2 made
 - [ ] Delete refusal for users with related records tested end to end (needs Phase 4)
 
+### Known limits
+- No forgot-password flow (admin has no in-app recovery; see AI_CONTEXT.md)
+- Modal has no focus trap / scroll lock yet
 ## Phase 3: Subjects (COMPLETE)
 
 ### Backend
