@@ -145,3 +145,43 @@ export const remove = async (id) => {
   const result = await query('DELETE FROM users WHERE id = $1', [id]);
   return result.rowCount === 1;
 };
+
+
+// ---- Phase 2: sessions and passwords ----
+
+// What the authenticate middleware needs on every request. Deliberately NOT part of the public user.
+export const findAuthStateById = async (id) => {
+  const result = await query(
+    'SELECT id, email, role, is_active, password_changed_at FROM users WHERE id = $1',
+    [id]
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    email: row.email,
+    role: row.role,
+    isActive: row.is_active,
+    passwordChangedAt: row.password_changed_at,
+  };
+};
+
+// Used to verify the current password when someone changes it. Returns null if the user doesn't exist.
+export const findPasswordHashById = async (id) => {
+  const result = await query('SELECT password_hash FROM users WHERE id = $1', [id]);
+  return result.rows[0]?.password_hash ?? null;
+};
+
+// Stores a new hash and marks every older session as invalid.
+// Returns the moment of the change, or null if the user doesn't exist.
+export const updatePassword = async (id, passwordHash) => {
+  const result = await query(
+    `UPDATE users
+     SET password_hash = $2, password_changed_at = NOW(), updated_at = NOW()
+     WHERE id = $1
+     RETURNING password_changed_at`,
+    [id, passwordHash]
+  );
+  return result.rows[0]?.password_changed_at ?? null;
+};

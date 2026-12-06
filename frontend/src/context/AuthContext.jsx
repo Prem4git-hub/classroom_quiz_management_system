@@ -37,6 +37,29 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  // Keep the screen honest when the token disappears behind our back:
+  //  - "pageshow" + persisted: the browser restored an old page from its back/forward cache
+  //  - "storage": the token changed in another tab (for example, logout there)
+  useEffect(() => {
+    const clearUserIfTokenIsGone = () => {
+      if (!tokenStorage.get()) {
+        setUser(null);
+      }
+    };
+
+    const handlePageShow = (event) => {
+      if (event.persisted) clearUserIfTokenIsGone();
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('storage', clearUserIfTokenIsGone);
+
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('storage', clearUserIfTokenIsGone);
+    };
+  }, []);
+
   const login = useCallback(async (credentials) => {
     const { token, user: loggedInUser } = await authService.login(credentials);
     tokenStorage.set(token);
@@ -56,6 +79,19 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  const updateProfile = useCallback(async (changes) => {
+    const updatedUser = await authService.updateProfile(changes);
+    setUser(updatedUser);
+    return updatedUser;
+  }, []);
+
+  // The server ends every older session, so the fresh token must be stored right away.
+  const changePassword = useCallback(async (passwords) => {
+    const { token, user: updatedUser } = await authService.changePassword(passwords);
+    tokenStorage.set(token);
+    setUser(updatedUser);
+  }, []);
+
   const value = useMemo(
     () => ({
       user,
@@ -65,8 +101,10 @@ export function AuthProvider({ children }) {
       login,
       register,
       logout,
+      updateProfile,
+      changePassword,
     }),
-    [user, isLoading, login, register, logout]
+    [user, isLoading, login, register, logout, updateProfile, changePassword]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

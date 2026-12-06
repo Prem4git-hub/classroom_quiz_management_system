@@ -28,10 +28,18 @@ export const authenticate = async (req, res, next) => {
   }
 
   // The database is the source of truth for "does this user still exist and are they active?"
-  const user = await userRepository.findById(payload.userId);
+  const user = await userRepository.findAuthStateById(payload.userId);
 
   if (!user || !user.isActive) {
     throw new AppError(SESSION_INVALID_MESSAGE, 401);
+  }
+
+  // A password change ends every session that started before it.
+  if (user.passwordChangedAt) {
+    const changedAtSeconds = Math.floor(user.passwordChangedAt.getTime() / 1000);
+    if (!Number.isFinite(payload.iat) || payload.iat < changedAtSeconds) {
+      throw new AppError(SESSION_INVALID_MESSAGE, 401);
+    }
   }
 
   // Role comes from the database, so role changes apply immediately.

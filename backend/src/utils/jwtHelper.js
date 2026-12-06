@@ -5,8 +5,12 @@ import { AppError } from './AppError.js';
 const ALGORITHM = 'HS256';
 
 // Payload follows ARCHITECTURE.md section 7.2: userId, email, role (+ iat/exp added automatically).
-export const signToken = ({ userId, email, role }) => {
-  return jwt.sign({ userId, email, role }, env.jwtSecret, {
+// "issuedAt" (seconds) is only for the token created right after a password change.
+export const signToken = ({ userId, email, role, issuedAt }) => {
+  const payload = { userId, email, role };
+  if (issuedAt) payload.iat = issuedAt;
+
+  return jwt.sign(payload, env.jwtSecret, {
     algorithm: ALGORITHM,
     expiresIn: env.jwtExpiresIn,
   });

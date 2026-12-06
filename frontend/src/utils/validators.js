@@ -78,3 +78,30 @@ export const validateUserForm = ({ firstName, lastName, email, password }, { isE
 
   return Object.fromEntries(Object.entries(checks).filter(([, message]) => message));
 };
+
+// Own profile form: names only.
+export const validateProfileForm = ({ firstName, lastName }) => {
+  const checks = {
+    firstName: validateName(firstName, 'First name'),
+    lastName: validateName(lastName, 'Last name'),
+  };
+
+  return Object.fromEntries(Object.entries(checks).filter(([, message]) => message));
+};
+
+// Change-password form. Same strength rules as registration; the new password must differ.
+export const validatePasswordChangeForm = ({ currentPassword, newPassword, confirmNewPassword }) => {
+  let newPasswordError = validatePassword(newPassword).replace(/^Password/, 'New password');
+
+  if (!newPasswordError && newPassword === currentPassword) {
+    newPasswordError = 'New password must be different from the current password.';
+  }
+
+  const checks = {
+    currentPassword: currentPassword ? '' : 'Current password is required.',
+    newPassword: newPasswordError,
+    confirmNewPassword: validateConfirmPassword(newPassword, confirmNewPassword),
+  };
+
+  return Object.fromEntries(Object.entries(checks).filter(([, message]) => message));
+};

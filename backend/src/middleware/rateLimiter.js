@@ -29,3 +29,18 @@ export const registerLimiter = createLimiter({
   limit: REGISTRATIONS_PER_WINDOW,
   message: 'Too many registration attempts. Please try again later.',
 });
+
+// Wrong "current password" guesses while logged in. Counted per user, failures only.
+export const passwordChangeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.userId ?? 'unknown',
+  handler: (req, res) =>
+    sendError(res, {
+      statusCode: 429,
+      message: 'Too many failed attempts. Please try again in 15 minutes.',
+    }),
+});

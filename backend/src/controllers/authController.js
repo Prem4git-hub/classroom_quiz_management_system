@@ -38,3 +38,24 @@ export const logout = async (req, res) => {
   return sendSuccess(res, { message: 'Logged out successfully' });
 };
 
+export const updateMe = async (req, res) => {
+  const { firstName, lastName } = req.body;
+
+  const user = await authService.updateProfile(req.user.userId, { firstName, lastName });
+
+  return sendSuccess(res, {
+    message: 'Profile updated successfully',
+    data: { user },
+  });
+};
+
+export const changePassword = async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  const result = await authService.changePassword(req.user.userId, { currentPassword, newPassword });
+
+  return sendSuccess(res, {
+    message: 'Password changed successfully. Your other sessions have been signed out.',
+    data: result, // { token, user }
+  });
+};

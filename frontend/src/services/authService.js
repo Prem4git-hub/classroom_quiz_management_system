@@ -21,3 +21,15 @@ export const getMe = async () => {
 export const logout = async () => {
   await api.post('/auth/logout');
 };
+
+// Returns the updated user. Only firstName and lastName can be changed.
+export const updateProfile = async ({ firstName, lastName }) => {
+  const response = await api.put('/auth/me', { firstName, lastName });
+  return response.data.data.user;
+};
+
+// Returns { token, user }: a fresh token, because every older session is ended.
+export const changePassword = async ({ currentPassword, newPassword }) => {
+  const response = await api.put('/auth/password', { currentPassword, newPassword });
+  return response.data.data;
+};
