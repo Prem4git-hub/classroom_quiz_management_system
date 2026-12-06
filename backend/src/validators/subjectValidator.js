@@ -1,4 +1,4 @@
-import { body } from 'express-validator';
+import { body, query } from 'express-validator';
 import { isUuid } from '../utils/isUuid.js';
 
 const NAME_MAX = 150;
@@ -43,4 +43,31 @@ export const setTeachersValidation = [
     .isArray({ max: 200 }).withMessage('teacherIds must be a list of at most 200 teacher ids.'),
   body('teacherIds.*')
     .custom((value) => isUuid(value)).withMessage('Each teacher id must be a valid id.'),
+];
+
+// ---- Phase 3b: student enrolment ----
+
+const notRepeated = (value) => !Array.isArray(value);
+
+export const listStudentsValidation = [
+  query('search')
+    .optional()
+    .custom(notRepeated).withMessage('search must be provided only once.').bail()
+    .isString().withMessage('search must be text.').bail()
+    .isLength({ max: 100 }).withMessage('search must be at most 100 characters.'),
+  query('page')
+    .optional()
+    .custom(notRepeated).withMessage('page must be provided only once.').bail()
+    .isInt({ min: 1, max: 100000 }).withMessage('page must be a whole number of 1 or more.'),
+  query('limit')
+    .optional()
+    .custom(notRepeated).withMessage('limit must be provided only once.').bail()
+    .isInt({ min: 1, max: 50 }).withMessage('limit must be a whole number from 1 to 50.'),
+];
+
+export const enrollStudentsValidation = [
+  body('studentIds')
+    .isArray({ min: 1, max: 100 })
+    .withMessage('studentIds must be a list of 1 to 100 student ids.'),
+  body('studentIds.*').custom((value) => isUuid(value)).withMessage('Each student id must be a valid id.'),
 ];

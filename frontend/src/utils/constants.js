@@ -34,6 +34,7 @@ export const NAV_ITEMS = Object.freeze({
   ],
   teacher: [
     { to: '/teacher', label: 'Dashboard', end: true },
+    { to: '/teacher/subjects', label: 'My subjects' },
     { to: '/teacher/profile', label: 'My profile' },
   ],
   student: [

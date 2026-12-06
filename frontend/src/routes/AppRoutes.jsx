@@ -14,6 +14,7 @@ import { NAV_ITEMS, ROLES, ROLE_HOME, ROUTES } from '../utils/constants.js';
 import ManageTeachers from '../pages/admin/ManageTeachers.jsx';
 import ManageStudents from '../pages/admin/ManageStudents.jsx';
 import ProfilePage from '../pages/shared/ProfilePage.jsx';
+import MySubjects from '../pages/teacher/MySubjects.jsx';
 
 function FullPageLoader() {
   return (
@@ -68,6 +69,7 @@ export default function AppRoutes() {
         <Route element={<RoleRoute allowedRoles={[ROLES.TEACHER]} />}>
           <Route path="/teacher" element={<DashboardLayout navItems={NAV_ITEMS.teacher} />}>
             <Route index element={<TeacherDashboard />} />
+                          <Route path="subjects" element={<MySubjects />} />    
                         <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<Navigate to="/teacher" replace />} />
           </Route>

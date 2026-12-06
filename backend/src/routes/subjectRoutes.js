@@ -4,6 +4,8 @@ import {
   createSubjectValidation,
   updateSubjectValidation,
   setTeachersValidation,
+  listStudentsValidation,
+  enrollStudentsValidation,
 } from '../validators/subjectValidator.js';
 import { validate } from '../middleware/validate.js';
 import { authenticate } from '../middleware/authenticate.js';
@@ -16,6 +18,10 @@ router.use(authenticate);
 
 // Read: admin and teacher (teachers only see active subjects, enforced in the service)
 router.get('/', authorize('admin', 'teacher'), subjectController.listSubjects);
+
+// Must stay ABOVE "/:id", otherwise "mine" would be read as a subject id.
+router.get('/mine', authorize('teacher'), subjectController.listMySubjects);
+
 router.get('/:id', authorize('admin', 'teacher'), subjectController.getSubject);
 
 // Write: admin only
@@ -31,6 +37,34 @@ router.put(
   setTeachersValidation,
   validate,
   subjectController.setSubjectTeachers
+);
+
+// Student enrolment: admin, or a teacher assigned to the subject (checked in the service)
+router.get(
+  '/:id/students',
+  authorize('admin', 'teacher'),
+  listStudentsValidation,
+  validate,
+  subjectController.listEnrolledStudents
+);
+router.get(
+  '/:id/students/candidates',
+  authorize('admin', 'teacher'),
+  listStudentsValidation,
+  validate,
+  subjectController.listEnrollmentCandidates
+);
+router.post(
+  '/:id/students',
+  authorize('admin', 'teacher'),
+  enrollStudentsValidation,
+  validate,
+  subjectController.enrollStudents
+);
+router.delete(
+  '/:id/students/:studentId',
+  authorize('admin', 'teacher'),
+  subjectController.unenrollStudent
 );
 
 export default router;

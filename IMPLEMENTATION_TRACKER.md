@@ -89,6 +89,13 @@ Status: FUNCTIONALLY COMPLETE (hardening tasks A–C pending, see below)
 - [x] Git commit for Phase 3 made
 - [x] Delete-subject-in-use rule tested (needs Phase 4: tests)
 
+## Phase 3b: Student enrolment (IN PROGRESS)
+Decisions: students are enrolled in SUBJECTS (a subject acts as a class); admin can enrol into any
+subject, a teacher only into subjects assigned to them; students see only published tests of subjects
+they are enrolled in; starting a test re-checks enrolment on the server; a student un-enrolled mid-exam
+may still submit that attempt but cannot start new ones; a deactivated subject hides its tests.
+Teachers never get the general student list: they search only while managing an assigned subject.
+
 ## Next phases
 - [ ] Phase 2: User management (DEFERRED): list/search/filter, edit, activate/deactivate, delete rules, ManageStudents / ManageTeachers pages. Admin password reset intentionally NOT included.
 - [ ] Phase 4: Tests (NEXT)

@@ -35,3 +35,37 @@ export const setSubjectTeachers = async (id, teacherIds) => {
   const response = await api.put(`/subjects/${id}/teachers`, { teacherIds });
   return response.data.data.teachers;
 };
+
+// ---- Student enrolment ----
+
+// Returns { students, pagination }.
+export const getEnrolledStudents = async (id, { search, page, limit }) => {
+  const response = await api.get(`/subjects/${id}/students`, {
+    params: { search: search || undefined, page, limit },
+  });
+  return response.data.data;
+};
+
+// Active students who are not enrolled yet. Returns { students, pagination }.
+export const getEnrollmentCandidates = async (id, { search, page, limit }) => {
+  const response = await api.get(`/subjects/${id}/students/candidates`, {
+    params: { search: search || undefined, page, limit },
+  });
+  return response.data.data;
+};
+
+// Returns { added, requested }.
+export const enrollStudents = async (id, studentIds) => {
+  const response = await api.post(`/subjects/${id}/students`, { studentIds });
+  return response.data.data;
+};
+
+export const unenrollStudent = async (id, studentId) => {
+  await api.delete(`/subjects/${id}/students/${studentId}`);
+};
+
+// A teacher's active assigned subjects, each with a studentCount.
+export const getMySubjects = async () => {
+  const response = await api.get('/subjects/mine');
+  return response.data.data.subjects;
+};

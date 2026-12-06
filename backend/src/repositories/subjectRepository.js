@@ -1,4 +1,5 @@
 import { query } from '../config/database.js';
+import { toLikePattern } from '../utils/likePattern.js';
 
 const COLUMNS = 'id, name, description, created_by, is_active, created_at, updated_at';
 
@@ -105,4 +106,119 @@ export const setTeachers = async (subjectId, teacherIds) => {
      ON CONFLICT DO NOTHING`,
     [subjectId, teacherIds]
   );
+};
+
+
+// ---- Phase 3b: student enrolment ----
+
+const mapStudent = (row) => ({
+  id: row.id,
+  firstName: row.first_name,
+  lastName: row.last_name,
+  email: row.email,
+  isActive: row.is_active,
+  enrolledAt: row.enrolled_at ?? null,
+});
+
+// $2 is the search pattern (or null). Used by both the enrolled and the candidate queries.
+const STUDENT_SEARCH = `(
+  $2::text IS NULL
+  OR u.first_name ILIKE $2 ESCAPE '\\'
+  OR u.last_name ILIKE $2 ESCAPE '\\'
+  OR u.email ILIKE $2 ESCAPE '\\'
+  OR (u.first_name || ' ' || u.last_name) ILIKE $2 ESCAPE '\\'
+)`;
+
+const ENROLLED_FROM = `FROM subject_students ss
+     JOIN users u ON u.id = ss.student_id
+     WHERE ss.subject_id = $1 AND ${STUDENT_SEARCH}`;
+
+// Active students who are not yet enrolled in this subject.
+const CANDIDATES_FROM = `FROM users u
+     WHERE u.role = 'student' AND u.is_active = true
+       AND NOT EXISTS (
+         SELECT 1 FROM subject_students ss WHERE ss.subject_id = $1 AND ss.student_id = u.id
+       )
+       AND ${STUDENT_SEARCH}`;
+
+const ORDER_BY_NAME = 'ORDER BY LOWER(u.first_name), LOWER(u.last_name), u.id';
+
+export const findEnrolledStudents = async (subjectId, { search, limit, offset = 0 }) => {
+  const result = await query(
+    `SELECT u.id, u.first_name, u.last_name, u.email, u.is_active, ss.enrolled_at
+     ${ENROLLED_FROM}
+     ${ORDER_BY_NAME}
+     LIMIT $3 OFFSET $4`,
+    [subjectId, toLikePattern(search), limit, offset]
+  );
+  return result.rows.map(mapStudent);
+};
+
+export const countEnrolledStudents = async (subjectId, { search } = {}) => {
+  const result = await query(`SELECT COUNT(*)::int AS total ${ENROLLED_FROM}`, [
+    subjectId,
+    toLikePattern(search),
+  ]);
+  return result.rows[0].total;
+};
+
+export const findEnrollmentCandidates = async (subjectId, { search, limit, offset = 0 }) => {
+  const result = await query(
+    `SELECT u.id, u.first_name, u.last_name, u.email, u.is_active
+     ${CANDIDATES_FROM}
+     ${ORDER_BY_NAME}
+     LIMIT $3 OFFSET $4`,
+    [subjectId, toLikePattern(search), limit, offset]
+  );
+  return result.rows.map(mapStudent);
+};
+
+export const countEnrollmentCandidates = async (subjectId, { search } = {}) => {
+  const result = await query(`SELECT COUNT(*)::int AS total ${CANDIDATES_FROM}`, [
+    subjectId,
+    toLikePattern(search),
+  ]);
+  return result.rows[0].total;
+};
+
+// Adds the students that are not enrolled yet and returns how many were actually added.
+// One statement: if any id is invalid, nothing is added.
+export const addStudents = async (subjectId, studentIds) => {
+  const result = await query(
+    `INSERT INTO subject_students (subject_id, student_id)
+     SELECT $1::uuid, UNNEST($2::uuid[])
+     ON CONFLICT DO NOTHING`,
+    [subjectId, studentIds]
+  );
+  return result.rowCount;
+};
+
+// Returns true if the student was enrolled and is now removed.
+export const removeStudent = async (subjectId, studentId) => {
+  const result = await query(
+    'DELETE FROM subject_students WHERE subject_id = $1 AND student_id = $2',
+    [subjectId, studentId]
+  );
+  return result.rowCount === 1;
+};
+
+export const isTeacherAssigned = async (subjectId, teacherId) => {
+  const result = await query(
+    'SELECT 1 FROM subject_teachers WHERE subject_id = $1 AND teacher_id = $2',
+    [subjectId, teacherId]
+  );
+  return result.rowCount === 1;
+};
+
+// The subjects a teacher is assigned to, sorted by name.
+export const findAssignedToTeacher = async (teacherId, { activeOnly = false } = {}) => {
+  const result = await query(
+    `SELECT s.id, s.name, s.description, s.created_by, s.is_active, s.created_at, s.updated_at
+     FROM subjects s
+     JOIN subject_teachers st ON st.subject_id = s.id
+     WHERE st.teacher_id = $1 AND ($2::boolean = false OR s.is_active = true)
+     ORDER BY LOWER(s.name)`,
+    [teacherId, activeOnly]
+  );
+  return result.rows.map(mapSubject);
 };

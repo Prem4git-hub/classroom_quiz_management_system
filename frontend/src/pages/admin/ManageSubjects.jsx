@@ -13,6 +13,7 @@ import { useApi } from '../../hooks/useApi.js';
 import { getApiError } from '../../services/api.js';
 import { deleteSubject, getSubjects, updateSubject } from '../../services/subjectService.js';
 import { formatDate } from '../../utils/formatters.js';
+import SubjectStudentsModal from '../../components/subjects/SubjectStudentsModal.jsx';
 
 const COLUMNS = [
   { key: 'name', label: 'Name' },
@@ -51,6 +52,8 @@ export default function ManageSubjects() {
   const [confirm, setConfirm] = useState(null);
   // null = closed; the subject whose teachers are being edited
   const [teachersFor, setTeachersFor] = useState(null);
+    // null = closed; the subject whose students are being managed
+  const [studentsFor, setStudentsFor] = useState(null);
   // null = hidden; { type: 'success' | 'error', text }
   const [notice, setNotice] = useState(null);
   const [busyId, setBusyId] = useState(null);
@@ -74,6 +77,7 @@ export default function ManageSubjects() {
     setModal(null);
     setConfirm(null);
     setTeachersFor(null);
+    setStudentsFor(null);
     setNotice({
       type: 'error',
       text: 'That subject no longer exists. The list has been refreshed.',
@@ -186,6 +190,14 @@ export default function ManageSubjects() {
 
                   <Button
                     variant="secondary"
+                    aria-label={`Manage students for ${subject.name}`}
+                    onClick={() => setStudentsFor(subject)}
+                    >
+                    Students
+                  </Button>
+
+                  <Button
+                    variant="secondary"
                     aria-label={`Edit ${subject.name}`}
                     onClick={() => setModal({ subject })}
                   >
@@ -270,6 +282,15 @@ export default function ManageSubjects() {
           subject={teachersFor}
           onClose={() => setTeachersFor(null)}
           onSaved={handleTeachersSaved}
+          onNotFound={handleNotFound}
+        />
+      )}
+
+      {studentsFor && (
+        <SubjectStudentsModal
+          key={studentsFor.id}
+          subject={studentsFor}
+          onClose={() => setStudentsFor(null)}
           onNotFound={handleNotFound}
         />
       )}

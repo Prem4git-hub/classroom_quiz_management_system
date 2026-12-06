@@ -1,7 +1,6 @@
 import { useEffect, useId } from 'react';
 
-export default function Modal({ title, onClose, children, isBusy = false }) {
-  const titleId = useId();
+export default function Modal({ title, onClose, children, isBusy = false, size = 'md' }) {  const titleId = useId();
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -25,8 +24,7 @@ export default function Modal({ title, onClose, children, isBusy = false }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
-      >
+        className={`max-h-[90vh] w-full ${size === 'lg' ? 'max-w-2xl' : 'max-w-lg'} overflow-y-auto rounded-xl bg-white p-6 shadow-xl outline-none`}      >
         <h2 id={titleId} className="text-lg font-semibold text-slate-900">
           {title}
         </h2>
