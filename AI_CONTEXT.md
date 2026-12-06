@@ -29,6 +29,10 @@
 - User deletion relies on foreign keys: a 23503 error becomes a 409 "deactivate instead" message, so new tables that reference users automatically protect historical data.
 - Query-string values are validated in validators and converted in the controller (Express 5 rebuilds req.query on every access).
 - Admin accounts are never changed through the user API (service rule); they come from `npm run seed`.
+- Enrolment: students are enrolled in SUBJECTS (`subject_students`). Admin manages any subject; a teacher only subjects assigned to them (`loadSubjectForEnrollment` in subjectService). Only active students can be newly enrolled. Teachers must search with 2+ characters to see enrolment candidates.
+- Route order matters: `/subjects/mine` is registered before `/subjects/:id`.
+- PHASE 6 MUST: a student sees/starts only PUBLISHED tests whose subject is ACTIVE, whose student is ENROLLED, and that are inside the availability window; re-check enrolment on the server when starting an attempt. A student un-enrolled mid-exam may still submit that attempt but cannot start a new one.
+- Use `utils/likePattern.js` (`toLikePattern`) for every user-typed search (% and _ are plain text).
 
 ## Frontend conventions
 - `services/api.js`: single Axios instance, token interceptor, global 401 handling, `getApiError()` helper, `tokenStorage`.
@@ -41,6 +45,8 @@
 - Service files unwrap `response.data.data.<key>`; components map errors with `getApiError()`.
 - `components/users/UsersManager.jsx` is the shared list/management screen for teachers and students (pass role, title, singular, plural).
 - Filter changes reset paging by deriving the page from a filter key (no effect-driven state resets).
+- `SubjectStudentsModal` serves both admin (Subjects page) and teacher (My subjects page); the teacher-only rules are enforced by the backend and mirrored in the UI.
+- `Modal` has a `size` prop ('md' default, 'lg' for wide dialogs).
 
 ## Auth rules
 - Public registration = student only. Admins come from the seed script; admins create teachers via POST /api/users.

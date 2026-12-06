@@ -89,12 +89,29 @@ Status: FUNCTIONALLY COMPLETE (hardening tasks A–C pending, see below)
 - [x] Git commit for Phase 3 made
 - [x] Delete-subject-in-use rule tested (needs Phase 4: tests)
 
-## Phase 3b: Student enrolment (IN PROGRESS)
-Decisions: students are enrolled in SUBJECTS (a subject acts as a class); admin can enrol into any
-subject, a teacher only into subjects assigned to them; students see only published tests of subjects
-they are enrolled in; starting a test re-checks enrolment on the server; a student un-enrolled mid-exam
-may still submit that attempt but cannot start new ones; a deactivated subject hides its tests.
-Teachers never get the general student list: they search only while managing an assigned subject.
+## Phase 3b: Student enrolment (COMPLETE)
+
+### Backend
+- [x] `subject_students` table (many-to-many, ON DELETE CASCADE both ways)
+- [x] Repository: enrolled students and candidates (search, paging, counts), add/remove, isTeacherAssigned, findAssignedToTeacher
+- [x] Service: admin manages any subject; a teacher only subjects assigned to them (and active); only ACTIVE students can be newly enrolled; batches of 1-100 are all-or-nothing; teachers must type 2+ characters to see candidates
+- [x] Endpoints: GET /api/subjects/mine, GET/POST /api/subjects/:id/students, GET /api/subjects/:id/students/candidates, DELETE /api/subjects/:id/students/:studentId
+- [x] Permission and lifecycle test (7 endpoint rows x 5 actors + 29 lifecycle checks)
+
+### Frontend
+- [x] SubjectStudentsModal (Enrolled / Add students tabs, search, paging, selection kept across pages, max 100)
+- [x] Admin: Students button on every subject row
+- [x] Teacher: My subjects page with student counts
+
+### Open
+- [ ] Phase 6 must enforce enrolment on the server (student test list and starting an attempt)
+- [ ] Task 47 (dialog focus trap and scroll lock) results not yet confirmed
+
+## Phase 4: Tests (NEXT: draft management only)
+Decisions: teachers create tests only for subjects assigned to them (and active); admin is read-only;
+publishing is built in Phase 5 (needs questions; marks must add up to total_marks);
+only drafts are editable; delete only when no attempts exist (otherwise archive);
+only students enrolled in the test's subject can see a published test.
 
 ## Next phases
 - [ ] Phase 2: User management (DEFERRED): list/search/filter, edit, activate/deactivate, delete rules, ManageStudents / ManageTeachers pages. Admin password reset intentionally NOT included.

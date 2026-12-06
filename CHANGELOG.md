@@ -14,3 +14,4 @@
 - User management: list with search, filter and paging; create, edit, activate/deactivate and delete teachers and students (admin).
 - My profile page for every role: change your name and your password.
 - Changing a password signs out all other sessions.
+- Student enrolment in subjects (admin and assigned teachers); teacher "My subjects" page.
